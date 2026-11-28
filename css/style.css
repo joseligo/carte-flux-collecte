@@ -1,0 +1,569 @@
+/**
+ * style.css – Mise en forme de la carte animée des flux de collecte.
+ *
+ * Organisation :
+ *   1. Variables (thème clair, thème sombre)
+ *   2. Base et mise en page
+ *   3. Commandes, légende et info-bulle
+ *   4. Éléments SVG de la carte
+ *   5. Accessibilité (réduction des animations)
+ *
+ * Règle de partage avec le JS :
+ *   - les couleurs des CULTURES sont dans config.js (le JS les pose en attribut fill) ;
+ *   - TOUT le reste passe par les classes ci-dessous, pour que le thème
+ *     clair/sombre s'applique sans toucher au JS.
+ *
+ * Nommage des classes : bloc, bloc__element, bloc--variante (convention BEM).
+ */
+
+
+/* ==========================================================================
+   1. Variables
+   ========================================================================== */
+
+/* Thème clair (par défaut) */
+:root {
+  color-scheme: light;
+
+  /* Interface */
+  --fond-page:        #F7F6F2;
+  --fond-panneau:     #FFFFFF;
+  --fond-carte:       #FBFAF6;
+  --texte:            #2B2B28;
+  --texte-discret:    #6B6A64;
+  --bordure:          #DEDBD2;
+  --accent:           #2F6F8F;   /* boutons, curseur, focus */
+
+  /* Parcelles */
+  --parcelle-contour:     rgba(0, 0, 0, 0.12);
+  --parcelle-chaume:      #CFC7B4;   /* récoltée */
+  --parcelle-hors-collecte: #BFD6A8; /* prairies, jachères, bordures… */
+  --opacite-vegetation:   0.28;      /* avant ouverture de la fenêtre de récolte */
+  --opacite-hors-filtre:  0.12;      /* parcelles d'une autre culture que le filtre */
+
+  /* Flux */
+  --flux-silo:        #8A8F96;   /* transferts dépôt → silo (gris) */
+  --flux-port:        #E8892E;   /* ventes vers le port (orange) */
+
+  /* Sites */
+  --site-contour:     #FFFFFF;
+  --site-anneau:      #6B6A64;   /* anneau pointillé de collecte cumulée */
+
+  /* Alerte de capacité */
+  --alerte:           #D93025;
+  --alerte-fond:      #FCE8E6;
+
+  /* Typographie et formes */
+  --police:           system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rayon-angle:      8px;
+  --ombre:            0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Thème sombre : valeurs reprises si le système est en mode sombre… */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    color-scheme: dark;
+    --fond-page:        #1C1D1F;
+    --fond-panneau:     #26282B;
+    --fond-carte:       #212326;
+    --texte:            #E8E6E1;
+    --texte-discret:    #A3A19A;
+    --bordure:          #3A3D41;
+    --accent:           #6FB3D2;
+    --parcelle-contour:     rgba(255, 255, 255, 0.10);
+    --parcelle-chaume:      #5E594E;
+    --parcelle-hors-collecte: #3F5536;
+    --opacite-vegetation:   0.35;
+    --opacite-hors-filtre:  0.10;
+    --flux-silo:        #9CA2AA;
+    --flux-port:        #F29B45;
+    --site-contour:     #26282B;
+    --site-anneau:      #A3A19A;
+    --alerte:           #F26B5E;
+    --alerte-fond:      #4A2422;
+    --ombre:            0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/*
+ * …ou forcées par l'attribut data-theme="sombre" sur <html>.
+ * Aucun bouton pour l'instant : ce crochet permettra d'en ajouter un plus tard
+ * (main.js n'aura qu'à poser data-theme="clair" ou "sombre").
+ */
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --fond-page:        #1C1D1F;
+  --fond-panneau:     #26282B;
+  --fond-carte:       #212326;
+  --texte:            #E8E6E1;
+  --texte-discret:    #A3A19A;
+  --bordure:          #3A3D41;
+  --accent:           #6FB3D2;
+  --parcelle-contour:     rgba(255, 255, 255, 0.10);
+  --parcelle-chaume:      #5E594E;
+  --parcelle-hors-collecte: #3F5536;
+  --opacite-vegetation:   0.35;
+  --opacite-hors-filtre:  0.10;
+  --flux-silo:        #9CA2AA;
+  --flux-port:        #F29B45;
+  --site-contour:     #26282B;
+  --site-anneau:      #A3A19A;
+  --alerte:           #F26B5E;
+  --alerte-fond:      #4A2422;
+  --ombre:            0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+
+/* ==========================================================================
+   2. Base et mise en page
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--texte);
+  background: var(--fond-page);
+}
+
+/* Conteneur général : une colonne centrée */
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* En-tête : titre + date courante */
+.entete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entete__titre {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.entete__date {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--texte-discret);
+}
+
+/* Bandeau des compteurs (KPI) : cases qui se répartissent sur la largeur */
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.kpi__case {
+  padding: 8px 12px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-angle);
+  box-shadow: var(--ombre);
+}
+
+.kpi__libelle {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--texte-discret);
+}
+
+.kpi__valeur {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums; /* les chiffres ne « dansent » pas pendant l'animation */
+}
+
+/* Case « Capacité » quand un site dépasse 100 % */
+.kpi__case--alerte {
+  background: var(--alerte-fond);
+  border-color: var(--alerte);
+}
+
+.kpi__case--alerte .kpi__valeur {
+  color: var(--alerte);
+}
+
+/* Zone de la carte : le SVG prend toute la largeur et garde ses proportions */
+.carte {
+  position: relative; /* repère de l'info-bulle */
+  background: var(--fond-carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-angle);
+  overflow: hidden;
+}
+
+.carte svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Message affiché si le chargement des données échoue */
+.message-erreur {
+  padding: 12px 16px;
+  color: var(--alerte);
+  background: var(--alerte-fond);
+  border: 1px solid var(--alerte);
+  border-radius: var(--rayon-angle);
+}
+
+
+/* ==========================================================================
+   3. Commandes, légende et info-bulle
+   ========================================================================== */
+
+/* Barre de commandes : lecture, curseur, filtres */
+.commandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-angle);
+}
+
+.bouton {
+  min-width: 2.5rem;
+  padding: 6px 12px;
+  font: inherit;
+  color: #FFFFFF;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bouton:hover {
+  filter: brightness(1.08);
+}
+
+.bouton:focus-visible,
+.curseur:focus-visible,
+.filtre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Bloc curseur temporel + frise de saturation juste en dessous */
+.chronologie {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.curseur {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+/*
+ * Frise de saturation : bande fine sous le curseur.
+ * main.js y place des .frise__periode positionnées en % (left / width)
+ * pour chaque période où un site dépasse sa capacité.
+ */
+.frise {
+  position: relative;
+  height: 4px;
+  background: var(--bordure);
+  border-radius: 2px;
+}
+
+.frise__periode {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: var(--alerte);
+  border-radius: 2px;
+}
+
+.filtre {
+  padding: 4px 8px;
+  font: inherit;
+  color: var(--texte);
+  background: var(--fond-page);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.case-a-cocher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Légende des cultures et des flux */
+.legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.85rem;
+  color: var(--texte-discret);
+}
+
+.legende__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Pastille de couleur : le JS pose la couleur de la culture en style background */
+.legende__pastille {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--parcelle-contour);
+}
+
+.legende__trait {
+  width: 22px;
+  height: 0;
+  border-top: 3px solid currentColor;
+}
+
+.legende__trait--silo { color: var(--flux-silo); }
+.legende__trait--port { color: var(--flux-port); }
+
+/* Info-bulle au survol d'une parcelle ou d'un site */
+.info-bulle {
+  position: absolute;
+  z-index: 10;
+  max-width: 260px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  color: var(--texte);
+  background: var(--fond-panneau);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  pointer-events: none; /* ne bloque pas le survol des éléments en dessous */
+}
+
+.info-bulle[hidden] {
+  display: none;
+}
+
+.info-bulle__titre {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.info-bulle__ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================================
+   4. Éléments SVG de la carte
+   ========================================================================== */
+
+/* ---- Parcelles -----------------------------------------------------------
+ * Le JS pose la couleur de la culture en attribut fill.
+ * Une règle CSS l'emporte sur un attribut fill : les états « récoltée »
+ * et « hors collecte » remplacent donc la couleur sans que le JS s'en occupe.
+ */
+.parcelle {
+  stroke: var(--parcelle-contour);
+  stroke-width: 0.5;
+  transition: fill 0.4s ease, fill-opacity 0.4s ease;
+}
+
+/* Avant l'ouverture de la fenêtre de récolte : couleur pâle */
+.parcelle--vegetation {
+  fill-opacity: var(--opacite-vegetation);
+}
+
+/* De l'ouverture de la fenêtre jusqu'à la fin de sa récolte : couleur pleine */
+.parcelle--allumee {
+  fill-opacity: 1;
+}
+
+/* Après sa dernière benne : gris chaume */
+.parcelle--recoltee {
+  fill: var(--parcelle-chaume);
+  fill-opacity: 1;
+}
+
+/* Culture hors de la liste CULTURES (prairies, betterave, jachère…) */
+.parcelle--hors-collecte {
+  fill: var(--parcelle-hors-collecte);
+  fill-opacity: 1;
+}
+
+/* Filtre par culture actif : parcelles des autres cultures très estompées */
+.parcelle--hors-filtre {
+  fill-opacity: var(--opacite-hors-filtre);
+}
+
+.parcelle:hover {
+  stroke: var(--texte);
+  stroke-width: 1.5;
+}
+
+/* ---- Flux (traits entre sites) -------------------------------------------
+ * Épaisseur posée par le JS (stroke-width) selon le débit.
+ * Les tirets qui défilent donnent le sens du flux.
+ */
+.flux {
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 6 6;
+  opacity: 0.85;
+  animation: defilement-flux 0.8s linear infinite;
+}
+
+.flux--silo { stroke: var(--flux-silo); }
+.flux--port { stroke: var(--flux-port); }
+
+@keyframes defilement-flux {
+  to { stroke-dashoffset: -12; }
+}
+
+/* ---- Bennes (parcelle → dépôt / teillage) et camions (site → silo / port) */
+.benne {
+  fill: var(--texte);
+  opacity: 0.75;
+}
+
+.camion {
+  stroke: var(--fond-carte);
+  stroke-width: 1;
+}
+
+.camion--silo { fill: var(--flux-silo); }
+.camion--port { fill: var(--flux-port); }
+
+/* Case « Bennes » décochée : main.js pose cette classe sur le groupe SVG */
+.masque {
+  display: none;
+}
+
+/* ---- Sites ---------------------------------------------------------------
+ * Un site = un groupe <g class="site site--depot"> contenant le camembert,
+ * l'anneau de collecte cumulée, l'étiquette et éventuellement le surplus.
+ */
+.site__part {
+  stroke: var(--site-contour);
+  stroke-width: 1;
+}
+
+/* Rond unicolore quand un filtre de culture est actif, ou site vide */
+.site__disque {
+  stroke: var(--site-contour);
+  stroke-width: 1;
+}
+
+/* Anneau pointillé : collecte cumulée depuis le début de la campagne */
+.site__anneau {
+  fill: none;
+  stroke: var(--site-anneau);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.site__etiquette {
+  font-family: var(--police);
+  font-size: 11px;
+  fill: var(--texte);
+  text-anchor: middle;
+  paint-order: stroke;          /* liseré autour du texte… */
+  stroke: var(--fond-carte);    /* …pour rester lisible sur les parcelles */
+  stroke-width: 3px;
+}
+
+/* Symboles des sites sans camembert de stock affiché en permanence */
+.site--port .site__symbole {
+  fill: var(--flux-port);
+}
+
+.site--silo .site__symbole {
+  fill: var(--flux-silo);
+}
+
+/* Teillage : même rendu qu'un dépôt ; contour plus marqué pour le distinguer */
+.site--teillage .site__disque,
+.site--teillage .site__part {
+  stroke: var(--texte-discret);
+  stroke-width: 1.5;
+}
+
+/* ---- Alerte de capacité --------------------------------------------------
+ * Le JS ajoute un cercle .site__contour-alerte autour du site et pose
+ * la classe --vigilance (≥ SEUIL_VIGILANCE) ou --sature (≥ SEUIL_SATURATION).
+ */
+.site__contour-alerte {
+  fill: none;
+  stroke: none;
+}
+
+.site--vigilance .site__contour-alerte {
+  stroke: var(--alerte);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.site--sature .site__contour-alerte {
+  stroke: var(--alerte);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulsation 1.2s ease-in-out infinite;
+}
+
+@keyframes pulsation {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%      { transform: scale(1.12); opacity: 0.55; }
+}
+
+/* Surplus en tonnes affiché au-dessus d'un site saturé */
+.site__surplus {
+  font-family: var(--police);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--alerte);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--fond-carte);
+  stroke-width: 3px;
+}
+
+
+/* ==========================================================================
+   5. Accessibilité : moins d'animations si l'utilisateur l'a demandé
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .flux,
+  .site--sature .site__contour-alerte {
+    animation: none;
+  }
+
+  .parcelle {
+    transition: none;
+  }
+}
