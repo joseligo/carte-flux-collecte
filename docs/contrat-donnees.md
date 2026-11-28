@@ -4,7 +4,7 @@ Ce document fixe le format des fichiers lus par la page web. Ces fichiers sont p
 
 | Fichier | Contenu | Schéma source |
 |---|---|---|
-| `referentiel.json` | sites (dépôts, silo, port) et exploitations | `referentiel` |
+| `referentiel.json` | sites (dépôts, silo, port, teillage) et exploitations | `referentiel` |
 | `parcelles.geojson` | fond de carte des parcelles | `parcellaire` |
 | `apports.json` | bennes parcelle → dépôt | `logistique` |
 | `mouvements.json` | camions dépôt → silo, dépôt/silo → port | `logistique` |
@@ -71,11 +71,11 @@ Au chargement, `donnees.js` vérifie que les quatre fichiers ont la même `versi
 |---|---|---|---|
 | `code_site` | texte | oui, unique | Identifiant du site |
 | `nom` | texte | oui | Libellé affiché |
-| `type_site` | texte | oui | `depot`, `silo` ou `port` |
+| `type_site` | texte | oui | `depot`, `silo`, `port` ou `teillage` |
 | `lon`, `lat` | nombre | oui | Centre du site (WGS84) |
 | `capacite` | nombre (t) | non | Capacité de stockage ; `null` = pas d'alerte |
 
-Source : `referentiel.depots`. Le silo et le port y figurent comme des lignes, distinguées par `type_site`.
+Source : `referentiel.depots`. Le silo, le port et le site de teillage y figurent comme des lignes, distinguées par `type_site`.
 
 ### `exploitations`
 
@@ -187,6 +187,8 @@ Une ligne par camion d'environ 28 t, du dépôt vers le silo, ou du dépôt ou d
 
 Le type de flux se déduit du `type_site` d'arrivée : vers un `silo`, c'est un transfert (trait gris) ; vers un `port`, une vente (trait orange).
 
+Le site `teillage` reçoit le lin (`LIF`) directement des parcelles, par des apports. Aucun mouvement n'en part pendant la campagne : le lin y est stocké, puis teillé au fil de l'année.
+
 ---
 
 ## 6. Règles de calcul
@@ -204,7 +206,7 @@ Le type de flux se déduit du `type_site` d'arrivée : vers un `silo`, c'est un 
 
 1. **Références** : tous les `code_site`, `code_expl` et `id_parcelle` cités existent dans `referentiel.json` et `parcelles.geojson` ; tout `code_cultu` d'un apport ou d'un mouvement existe dans `referentiel.cultures_collecte` (les parcelles en herbe peuvent porter un code absent de cette table).
 2. **Stocks positifs** : aucun stock ne devient négatif, quel que soit le site, la culture ou le jour.
-3. **Fin de campagne** : les stocks des sites `depot` sont à 0 à la dernière date.
+3. **Fin de campagne** : les stocks des sites `depot` sont à 0 à la dernière date. Les sites `teillage` (et le silo) gardent leur stock.
 4. **Dates** : toutes les dates sont comprises dans la campagne.
 
 > Le contrôle 3 pourra passer en simple avertissement si l'option « stock tampon en dépôt » est mise en place.
