@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "campagne": 2026,
+  "genere_le": "2026-12-05T10:00:00",
+  "sites": [
+    {
+      "code_site": "D01",
+      "nom": "Dépôt Nord (essai)",
+      "type_site": "depot",
+      "lon": 1.162,
+      "lat": 49.412,
+      "capacite": 120.0
+    },
+    {
+      "code_site": "D02",
+      "nom": "Dépôt Sud (essai)",
+      "type_site": "depot",
+      "lon": 1.178,
+      "lat": 49.388,
+      "capacite": 80.0
+    },
+    {
+      "code_site": "S01",
+      "nom": "Silo (essai)",
+      "type_site": "silo",
+      "lon": 1.13,
+      "lat": 49.42,
+      "capacite": null
+    },
+    {
+      "code_site": "PORT",
+      "nom": "Port (essai)",
+      "type_site": "port",
+      "lon": 1.09,
+      "lat": 49.44,
+      "capacite": null
+    },
+    {
+      "code_site": "T01",
+      "nom": "Teillage (essai)",
+      "type_site": "teillage",
+      "lon": 1.2,
+      "lat": 49.4,
+      "capacite": 200.0
+    }
+  ],
+  "exploitations": [
+    {
+      "code_expl": "E01",
+      "nom": "EARL du Test Nord",
+      "code_site": "D01"
+    },
+    {
+      "code_expl": "E02",
+      "nom": "GAEC du Test Sud",
+      "code_site": "D02"
+    },
+    {
+      "code_expl": "E03",
+      "nom": "SCEA du Lin d'essai",
+      "code_site": "D02"
+    }
+  ]
+}

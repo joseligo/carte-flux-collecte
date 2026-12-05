@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "campagne": 2026,
+  "genere_le": "2026-12-05T10:00:00",
+  "apports": [
+    {
+      "num_bon": "A000001",
+      "date_apport": "2026-07-02",
+      "id_parcelle": "P0001",
+      "code_site": "D01",
+      "code_cultu": "ORH",
+      "poids_net": 27.9
+    },
+    {
+      "num_bon": "A000002",
+      "date_apport": "2026-07-03",
+      "id_parcelle": "P0001",
+      "code_site": "D01",
+      "code_cultu": "ORH",
+      "poids_net": 24.35
+    },
+    {
+      "num_bon": "A000004",
+      "date_apport": "2026-07-10",
+      "id_parcelle": "P0004",
+      "code_site": "T01",
+      "code_cultu": "LIF",
+      "poids_net": 18.4
+    },
+    {
+      "num_bon": "A000003",
+      "date_apport": "2026-07-10",
+      "id_parcelle": "P0004",
+      "code_site": "T01",
+      "code_cultu": "LIF",
+      "poids_net": 21.1
+    },
+    {
+      "num_bon": "A000005",
+      "date_apport": "2026-07-18",
+      "id_parcelle": "P0002",
+      "code_site": "D01",
+      "code_cultu": "BTH",
+      "poids_net": 28.1
+    },
+    {
+      "num_bon": "A000006",
+      "date_apport": "2026-07-19",
+      "id_parcelle": "P0002",
+      "code_site": "D01",
+      "code_cultu": "BTH",
+      "poids_net": 26.62
+    },
+    {
+      "num_bon": "A000007",
+      "date_apport": "2026-07-19",
+      "id_parcelle": "P0003",
+      "code_site": "D02",
+      "code_cultu": "BTH",
+      "poids_net": 24.18
+    }
+  ]
+}

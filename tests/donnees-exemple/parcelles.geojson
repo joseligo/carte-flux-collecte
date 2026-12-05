@@ -1,0 +1,200 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "version": 1,
+    "campagne": 2026,
+    "genere_le": "2026-12-05T09:59:30"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.15,
+              49.405
+            ],
+            [
+              1.154,
+              49.405
+            ],
+            [
+              1.154,
+              49.409
+            ],
+            [
+              1.15,
+              49.409
+            ],
+            [
+              1.15,
+              49.405
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id_parcelle": "P0001",
+        "code_expl": "E01",
+        "code_cultu": "ORH",
+        "surface_ha": 6.5,
+        "date_debut_recolte": "2026-07-02",
+        "date_fin_recolte": "2026-07-03"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.158,
+              49.398
+            ],
+            [
+              1.162,
+              49.398
+            ],
+            [
+              1.162,
+              49.402
+            ],
+            [
+              1.158,
+              49.402
+            ],
+            [
+              1.158,
+              49.398
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id_parcelle": "P0002",
+        "code_expl": "E01",
+        "code_cultu": "BTH",
+        "surface_ha": 7.2,
+        "date_debut_recolte": "2026-07-18",
+        "date_fin_recolte": "2026-07-19"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.172,
+              49.392
+            ],
+            [
+              1.176,
+              49.392
+            ],
+            [
+              1.176,
+              49.396
+            ],
+            [
+              1.172,
+              49.396
+            ],
+            [
+              1.172,
+              49.392
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id_parcelle": "P0003",
+        "code_expl": "E02",
+        "code_cultu": "BTH",
+        "surface_ha": 3.1,
+        "date_debut_recolte": "2026-07-19",
+        "date_fin_recolte": "2026-07-19"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.19,
+              49.394
+            ],
+            [
+              1.194,
+              49.394
+            ],
+            [
+              1.194,
+              49.398
+            ],
+            [
+              1.19,
+              49.398
+            ],
+            [
+              1.19,
+              49.394
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id_parcelle": "P0004",
+        "code_expl": "E03",
+        "code_cultu": "LIF",
+        "surface_ha": 5.8,
+        "date_debut_recolte": "2026-07-10",
+        "date_fin_recolte": "2026-07-10"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1.165,
+              49.385
+            ],
+            [
+              1.169,
+              49.385
+            ],
+            [
+              1.169,
+              49.389
+            ],
+            [
+              1.165,
+              49.389
+            ],
+            [
+              1.165,
+              49.385
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id_parcelle": "P0005",
+        "code_expl": "E02",
+        "code_cultu": "PPH",
+        "surface_ha": 4.0,
+        "date_debut_recolte": null,
+        "date_fin_recolte": null
+      }
+    }
+  ]
+}

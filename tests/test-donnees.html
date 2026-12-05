@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test – chargement des données (étape 3)</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Styles propres à cette page de test (pas dans style.css). */
+    .test { margin-block: 1.5rem; }
+    .test h2 { font-size: 1.05rem; margin-block-end: 0.5rem; }
+    .verifs { list-style: none; padding: 0; margin: 0 0 0.75rem; }
+    .verifs li::before { content: '✔ '; color: #2E7D32; }
+    .verifs li.echec::before { content: '✘ '; color: var(--alerte); }
+    .verifs li.echec { color: var(--alerte); }
+    pre { background: var(--fond-panneau); border: 1px solid var(--bordure);
+          border-radius: var(--rayon-angle); padding: 0.75rem; overflow-x: auto;
+          font-size: 0.8rem; max-height: 22rem; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1>Test de <code>chargerDonnees()</code></h1>
+    <p>Page à ouvrir via le serveur local, depuis la racine du dépôt :
+       <code>python -m http.server 8000</code> puis
+       <code>http://localhost:8000/tests/test-donnees.html</code>.</p>
+
+    <section class="test" id="test-nominal">
+      <h2>1. Jeu d'essai complet (<code>tests/donnees-exemple/</code>)</h2>
+    </section>
+
+    <section class="test" id="test-dossier-absent">
+      <h2>2. Dossier inexistant → message « fichier introuvable »</h2>
+    </section>
+
+    <section class="test" id="test-source-inconnue">
+      <h2>3. Source inconnue → message « source de données inconnue »</h2>
+    </section>
+  </main>
+
+  <script type="module">
+    // -----------------------------------------------------------------------
+    // 0. Chargement des modules
+    // Import « dynamique » (await import) plutôt qu'un import en tête :
+    // si un module est introuvable ou contient une erreur de syntaxe,
+    // on peut l'afficher dans la page au lieu d'avoir une page blanche.
+    // -----------------------------------------------------------------------
+    let chargerDonnees, afficherErreur;
+    try {
+      ({ chargerDonnees, afficherErreur } = await import('../js/donnees.js'));
+    } catch (erreur) {
+      const message = document.createElement('div');
+      message.className = 'message-erreur';
+      message.setAttribute('role', 'alert');
+      message.textContent =
+        `Impossible de charger les modules JS : ${erreur.message} — ` +
+        `vérifiez l'emplacement des fichiers (js/config.js, js/donnees.js, ` +
+        `js/sources/source-json.js) et le premier message rouge de la console (F12).`;
+      document.querySelector('.page').prepend(message);
+      throw erreur; // garde le détail dans la console
+    }
+
+    // -----------------------------------------------------------------------
+    // Petit outil d'affichage : une liste de vérifications ✔ / ✘
+    // -----------------------------------------------------------------------
+    function verifier(section, verifications) {
+      const liste = document.createElement('ul');
+      liste.className = 'verifs';
+      for (const [libelle, reussi] of verifications) {
+        const ligne = document.createElement('li');
+        ligne.textContent = libelle;
+        if (!reussi) ligne.classList.add('echec');
+        liste.append(ligne);
+      }
+      section.append(liste);
+    }
+
+    function afficherObjet(section, objet) {
+      const bloc = document.createElement('pre');
+      // Les Map ne s'affichent pas en JSON : on les convertit en objets.
+      bloc.textContent = JSON.stringify(objet, (cle, v) =>
+        v instanceof Map ? Object.fromEntries(v) : v, 2);
+      section.append(bloc);
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. Cas nominal : le dossier est relatif à CETTE page (tests/)
+    // -----------------------------------------------------------------------
+    const s1 = document.getElementById('test-nominal');
+    try {
+      const d = await chargerDonnees({ dossier: 'donnees-exemple/' });
+      const p5 = d.parcellesParId.get('P0005');
+      verifier(s1, [
+        ['campagne = 2026', d.campagne === 2026],
+        ['genereLe = date la plus ancienne (parcelles, 09:59:30)', d.genereLe === '2026-12-05T09:59:30'],
+        ['5 sites, indexés par code', d.sites.length === 5 && d.sitesParCode.get('T01')?.typeSite === 'teillage'],
+        ['3 exploitations, indexées par code', d.exploitationsParCode.get('E03')?.codeSite === 'D02'],
+        ['5 parcelles, properties en camelCase', d.parcellesParId.get('P0002')?.properties.surfaceHa === 7.2],
+        ['prairie P0005 : dates de récolte null', p5?.properties.dateDebutRecolte === null],
+        ['capacite null conservée (silo)', d.sitesParCode.get('S01').capacite === null],
+        ['apports triés date puis bon (A000003 avant A000004)',
+          d.apports.map((a) => a.numBon).join() ===
+          'A000001,A000002,A000003,A000004,A000005,A000006,A000007'],
+        ['mouvements en camelCase (codeSiteArrivee)', d.mouvements[0].codeSiteArrivee === 'S01'],
+        ['géométrie GeoJSON intacte', d.parcelles[0].geometry.type === 'Polygon'],
+      ]);
+      afficherObjet(s1, d);
+    } catch (erreur) {
+      afficherErreur(s1, erreur);
+    }
+
+    // -----------------------------------------------------------------------
+    // 2 et 3. Cas d'erreur : on attend une erreur précise
+    // -----------------------------------------------------------------------
+    async function testerErreur(id, options, texteAttendu) {
+      const section = document.getElementById(id);
+      try {
+        await chargerDonnees(options);
+        verifier(section, [['une erreur aurait dû être levée', false]]);
+      } catch (erreur) {
+        verifier(section, [[`message contenant « ${texteAttendu} »`,
+                            erreur.message.includes(texteAttendu)]]);
+        // afficherErreur remplace le contenu : on lui donne sa propre zone.
+        const zone = document.createElement('div');
+        section.append(zone);
+        afficherErreur(zone, erreur);
+      }
+    }
+
+    await testerErreur('test-dossier-absent', { dossier: 'dossier-inexistant/' }, 'fichier introuvable');
+    await testerErreur('test-source-inconnue', { source: 'supabase' }, 'Source de données inconnue');
+  </script>
+</body>
+</html>

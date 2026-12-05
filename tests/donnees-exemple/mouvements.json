@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "campagne": 2026,
+  "genere_le": "2026-12-05T10:00:00",
+  "mouvements": [
+    {
+      "num_bon": "M000001",
+      "date_mouvement": "2026-07-06",
+      "code_site_depart": "D01",
+      "code_site_arrivee": "S01",
+      "code_cultu": "ORH",
+      "poids_net": 52.25
+    },
+    {
+      "num_bon": "M000002",
+      "date_mouvement": "2026-07-22",
+      "code_site_depart": "D01",
+      "code_site_arrivee": "PORT",
+      "code_cultu": "BTH",
+      "poids_net": 28.0
+    },
+    {
+      "num_bon": "M000003",
+      "date_mouvement": "2026-07-23",
+      "code_site_depart": "D01",
+      "code_site_arrivee": "PORT",
+      "code_cultu": "BTH",
+      "poids_net": 26.72
+    },
+    {
+      "num_bon": "M000004",
+      "date_mouvement": "2026-07-24",
+      "code_site_depart": "D02",
+      "code_site_arrivee": "S01",
+      "code_cultu": "BTH",
+      "poids_net": 24.18
+    },
+    {
+      "num_bon": "M000005",
+      "date_mouvement": "2026-08-05",
+      "code_site_depart": "S01",
+      "code_site_arrivee": "PORT",
+      "code_cultu": "ORH",
+      "poids_net": 28.0
+    }
+  ]
+}
